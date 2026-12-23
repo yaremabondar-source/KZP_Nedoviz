@@ -1,0 +1,16 @@
+PX-001;2.5;Львів;3;true;30x20x10;IN_TRANSIT
+PX-002;0.8;Київ;1;false;20x15x5;DELIVERED
+PX-003;12.0;Івано-Франківськ;5;false;60x40x40;IN_TRANSIT
+PX-004;4.75;Одеса;2;true;40x30x20;ACCEPTED
+PX-005;1.2;Тернопіль;7;false;25x20x10;IN_TRANSIT
+PX-006;2.5;Львів;4;false;30x20x15;IN_TRANSIT
+PX-007;4.75;Київ;1;true;35x25x15;DELIVERED
+
+PX-008;3,5;Харків;2;false;30x20x10;ACCEPTED
+PX-009;-1.0;Житомир;4;true;30x20x10;IN_TRANSIT
+PX-010;2.0;;3;false;30x20x10;IN_TRANSIT
+PX-011;5.0;Чернігів;два;true;30x20x10;DELIVERED
+PX-012;1.0;Ужгород;2;так;30x20x10;ACCEPTED
+PX-013;2.2;Полтава;3;false;30x20x10
+PX-014;1.5;Рівне;2;false;30x20;IN_TRANSIT
+PX-015;1.5;Луцьк;2;true;30x20x10;LOST

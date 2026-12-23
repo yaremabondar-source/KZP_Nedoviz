@@ -1,0 +1,62 @@
+# Один workflow перевіряє однаковий commit на трьох операційних системах.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      # Отримуємо код commit або Pull Request.
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Встановлюємо однаковий JDK 21 і кешуємо залежності Maven.
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # На macOS та Ubuntu Wrapper запускають як Unix-скрипт.
+      # verify = тести JUnit + виконуваний jar + перевірка SpotBugs.
+      - name: Verify on Unix
+        if: runner.os != 'Windows'
+        run: |
+          chmod +x mvnw
+          ./mvnw -B verify "-Dbuild.number=${{ github.run_number }}"
+
+      # На Windows використовується окремий cmd-скрипт Wrapper.
+      # Лапки не дають PowerShell розбити аргумент -D на частини.
+      - name: Verify on Windows
+        if: runner.os == 'Windows'
+        run: .\mvnw.cmd -B verify "-Dbuild.number=${{ github.run_number }}"
+
+      # Зібраний jar запускається на контрольному файлі й показує версію з номером збірки.
+      - name: Run JAR
+        shell: bash
+        run: |
+          JAR=$(ls target/*.jar | grep -v original- | head -n 1)
+          java -jar "$JAR" --version
+          java -jar "$JAR" --input data/input.csv --output out/report.txt
+
+      # Кожна ОС отримує власний артефакт, щоб результати не перезаписувалися.
+      - name: Upload JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jar-${{ matrix.os }}-${{ github.run_number }}
+          path: |
+            target/*.jar
+            !target/original-*.jar
+          if-no-files-found: error
